@@ -3,65 +3,138 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Earshot: how long until a blind student reaches question 1?</title>
-  <meta name="description" content="Drop in a school PDF and see the path a screen reader takes through it, and how many key presses it takes to reach each question.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2311131a'/><path d='M6 8h12L9 16h15L12 25' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <meta name="theme-color" content="#eef1f8">
+  <title>Earshot: hear your worksheet the way a blind student does</title>
+  <meta name="description" content="Choose a school PDF to see what a screen reader reads first, how many key presses it takes to reach each question, and what to fix.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233538cd'/><path d='M7 13v6M12 9v14M17 12v8M22 7v18' stroke='white' stroke-width='3' stroke-linecap='round'/><circle cx='27' cy='16' r='2.5' fill='%23ffe066'/></svg>">
 </head>
-<body>
-  <a class="skip" href="#results">Skip to results</a>
-  <header>
-    <h1>Earshot</h1>
-    <p>A sighted student glances at question 1. A blind student has to <em>listen their way there</em>. See the path, and count the key presses.</p>
-    <div class="sources">
-      <span id="sample-label">Try a sample:</span>
-      <div role="group" aria-labelledby="sample-label" class="samples">
-        <button type="button" data-sample="tagged-worksheet">Tagged worksheet</button>
-        <button type="button" data-sample="untagged-worksheet">Same sheet, untagged</button>
-        <button type="button" data-sample="image-heavy">Picture-heavy sheet</button>
-      </div>
-      <label class="file">
-        <input type="file" id="file" accept="application/pdf">
-        <span>Open your own PDF</span>
-      </label>
-      <span class="privacy">Stays in your browser. Nothing is uploaded.</span>
-    </div>
+<body data-view="start">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="/" id="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M8 5v14M13 8v8M18 3v18"/></svg>
+      Earshot
+    </a>
+    <p id="filename" class="filename" hidden></p>
+    <a class="source" href="https://github.com/suryabhattiprol/earshot">Source code</a>
+    <button type="button" id="again" class="button" hidden>Check another file</button>
   </header>
 
-  <section aria-label="What we found in public PDFs"><p id="found" class="found"></p></section>
+  <p id="status" role="status" aria-live="polite" class="sr-only"></p>
 
-  <p id="status" role="status" aria-live="polite">Loading a sample worksheet.</p>
-
-  <main>
-    <section class="stage" aria-label="Page preview">
-      <div class="controls" role="group" aria-label="Playback">
-        <button type="button" id="play" class="primary">Play reading order</button>
-        <button type="button" id="back">Previous block</button>
-        <button type="button" id="next">Next block</button>
-        <button type="button" id="mute" aria-pressed="false">Mute voice</button>
-        <button type="button" id="blind" aria-pressed="false">Hide what has not been read</button>
-        <label class="speed">Speed <input type="range" id="wpm" min="120" max="450" step="10" value="180"> <output id="wpm-out">180</output> words a minute</label>
+  <main id="main" tabindex="-1">
+    <section id="start">
+      <div class="hero">
+        <div class="pitch">
+          <h1>Your eyes find question 1 at once. A screen reader takes the long way.</h1>
+          <p class="lede">Check a worksheet before you share it. Earshot shows what a screen reader reads first, how far away each question is, and what to fix.</p>
+          <div class="choose">
+            <input type="file" id="file" class="sr-only" accept="application/pdf">
+            <label for="file" class="button primary big">Choose a PDF</label>
+            <span>or drop one anywhere on this page</span>
+          </div>
+          <p class="private">Your file stays in this browser. Nothing is uploaded.</p>
+          <p id="error" role="alert" class="error" hidden></p>
+          <h2>No file handy? Try one of ours.</h2>
+          <ul class="samples">
+            <li><button type="button" data-sample="tagged-worksheet"><canvas aria-hidden="true"></canvas><span>Tagged worksheet</span></button></li>
+            <li><button type="button" data-sample="untagged-worksheet"><canvas aria-hidden="true"></canvas><span>Same sheet, no tags</span></button></li>
+            <li><button type="button" data-sample="image-heavy"><canvas aria-hidden="true"></canvas><span>Picture-heavy sheet</span></button></li>
+          </ul>
+        </div>
+        <figure class="demo">
+          <div id="demo-sheet" class="pages covered-ready" aria-hidden="true"></div>
+          <figcaption>
+            <p id="demo-line" aria-hidden="true">Loading a sample worksheet.</p>
+            <button type="button" id="demo-toggle" class="link" hidden>Pause the demo</button>
+          </figcaption>
+        </figure>
       </div>
-      <p id="now" class="now"><span id="now-count"></span> <span id="now-text">Press play to hear the page the way a screen reader reads it.</span></p>
-      <div id="pages" aria-hidden="true" tabindex="-1"></div>
+
+      <section class="findings" aria-labelledby="findings-title">
+        <h2 id="findings-title">What we found in public school PDFs</h2>
+        <div id="units"></div>
+        <p id="found" class="note"></p>
+      </section>
+
+      <section class="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What Earshot can and cannot tell you</h2>
+        <div>
+          <p><strong>Key presses</strong> is the shorter of two routes: block by block from the top, or jumping by heading and then moving on. The heading route assumes the listener already knows which heading to stop at, so it is a best case.</p>
+          <p><strong>Listening time</strong> is the worst case: hearing everything, straight through. Experienced screen reader users skim and listen much faster.</p>
+          <p>Tagged files are read in tag order. Files without tags are guessed from drawing order, and real screen readers may guess differently.</p>
+          <p>Questions are found with a simple rule that misses some. No screen reader user has tested Earshot yet, and it is not a compliance checker.</p>
+        </div>
+      </section>
     </section>
 
-    <aside id="results" tabindex="-1">
-      <div id="verdict"></div>
-      <h2>Cost to reach each question</h2>
-      <p class="note">Detected with a simple rule: blocks that ask something, or numbered items with answer choices. It can miss some. One press moves one block.</p>
-      <ol id="questions"></ol>
-      <details>
-        <summary>Full reading order</summary>
-        <ol id="transcript"></ol>
-      </details>
-      <details>
-        <summary>What these numbers mean, and their limits</summary>
-        <p><strong>Key presses</strong> is the shorter of two routes: moving block by block from the top, or using the heading key and then moving block by block. The heading route assumes the listener already knows which heading to stop at, so it is a best case.</p>
-        <p><strong>Listening time</strong> is the worst case: hearing everything before the question, straight through. Experienced screen reader users skim and listen much faster.</p>
-        <p>Tagged PDFs are read in the order of their tags. PDFs without tags are guessed from drawing order, and real screen readers may guess differently. This is a model, not a test with a screen reader user.</p>
-      </details>
-    </aside>
+    <section id="report" hidden aria-labelledby="verdict">
+      <div class="summary">
+        <div class="verdict">
+          <h1 id="verdict" tabindex="-1"></h1>
+          <p id="verdict-sub"></p>
+          <ul id="facts"></ul>
+        </div>
+        <div class="tape-wrap">
+          <div id="tape" role="slider" tabindex="0" aria-label="Position in the reading order"></div>
+          <ul class="legend" aria-label="Tape colours">
+            <li class="k-question">Question</li>
+            <li class="k-heading">Heading</li>
+            <li class="k-missing">Picture with no description</li>
+            <li class="k-heard">Already heard</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="work">
+        <div id="pages" class="pages" aria-hidden="true" tabindex="-1"></div>
+        <aside id="results" aria-label="Results">
+          <div role="tablist" aria-label="Results">
+            <button type="button" role="tab" id="tab-questions" aria-controls="panel-questions" aria-selected="true">Questions</button>
+            <button type="button" role="tab" id="tab-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1">Fix it <span id="fix-count" class="count"></span></button>
+            <button type="button" role="tab" id="tab-order" aria-controls="panel-order" aria-selected="false" tabindex="-1">Reading order</button>
+          </div>
+          <div role="tabpanel" id="panel-questions" aria-labelledby="tab-questions" tabindex="0">
+            <p class="note">Choose a question to hear everything a student hears on the way to it.</p>
+            <ol id="questions"></ol>
+          </div>
+          <div role="tabpanel" id="panel-fix" aria-labelledby="tab-fix" tabindex="0" hidden>
+            <ul id="fixes"></ul>
+          </div>
+          <div role="tabpanel" id="panel-order" aria-labelledby="tab-order" tabindex="0" hidden>
+            <p class="note">Exactly what is read, in order. Choose a line to hear it.</p>
+            <ol id="transcript"></ol>
+          </div>
+        </aside>
+      </div>
+
+      <div class="player" role="group" aria-label="Playback">
+        <div class="transport">
+          <button type="button" id="back" class="round" aria-label="Previous block"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg></button>
+          <button type="button" id="play" class="button primary">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" id="next" class="round" aria-label="Next block"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12M6 6l8 6-8 6z"/></svg></button>
+        </div>
+        <p class="now"><span id="now-count"></span><span id="now-text"></span></p>
+        <div class="options">
+          <label>Speed
+            <select id="wpm">
+              <option value="150">Slow</option>
+              <option value="180" selected>Normal</option>
+              <option value="260">Fast</option>
+              <option value="360">Very fast</option>
+            </select>
+          </label>
+          <button type="button" id="mute" class="button" aria-pressed="false">Mute</button>
+          <button type="button" id="blind" class="button" aria-pressed="false">Cover unread</button>
+        </div>
+      </div>
+    </section>
   </main>
+  <div class="drop-hint" aria-hidden="true">Drop the PDF to check it</div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

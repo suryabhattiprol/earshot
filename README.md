@@ -11,11 +11,17 @@ Everything runs in the browser. There is no server, no account, no key and no AI
 
 ## What you see
 
-- The reading order, drawn as a moving line over the page and spoken with your browser's voice.
-- "Hide what has not been read", which shows only what the listener has heard so far.
-- For each detected question, the fewest key presses to reach it, with listening time as a worst case.
-- Pictures with no `Alt` or `ActualText`, outlined in red.
-- A short list of fixes for the file.
+- A plain verdict: how many key presses away question 1 is, and how much listening comes before it.
+- **The listening tape:** everything that gets read, in order, sized by how long it takes to say, with questions,
+  headings and undescribed pictures marked. Click or use the arrow keys to move along it.
+- The page, with the reading path drawn on it. An audio-player bar reads it aloud, and "Cover unread" hides
+  whatever the listener has not heard yet.
+- **Questions:** choose one to hear everything on the way to it.
+- **Fix it:** what to change, in steps a teacher can follow.
+- **Reading order:** the exact text that is read, line by line.
+
+The type is [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), designed by the Braille
+Institute for low-vision readers. It is served with the app, so no request goes to a font service.
 
 ## Run it
 
@@ -108,4 +114,4 @@ under my direction. The app itself uses no AI.
 ## Licences
 
 The sample worksheets in `public/samples` are CC0. Audited PDFs belong to their publishers and are not included.
-Dependencies keep their own licences.
+Dependencies keep their own licences. The font is under the SIL Open Font License.

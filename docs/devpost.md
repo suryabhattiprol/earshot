@@ -23,9 +23,10 @@ passage and the captions first. Teachers rarely hear that, because nothing on th
 
 ### What it does
 
-Drop in a school PDF. Earshot draws the path a screen reader takes through the page, reads it aloud, and counts the
-key presses needed to reach each question. It outlines pictures that have no description and lists what to fix.
-Nothing is uploaded: it all runs in your browser.
+Choose a school PDF. Earshot tells you how many key presses away question 1 is, then shows why: a "listening tape"
+of everything read aloud, in order, with questions, headings and undescribed pictures marked, next to the page with
+the reading path drawn on it. Play it like audio, cover what has not been heard yet, or pick a question and hear the
+whole walk to it. A Fix it tab says what to change. Nothing is uploaded: it all runs in your browser.
 
 ### How we built it
 
