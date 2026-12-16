@@ -45,9 +45,9 @@ Run on 2026-12-16. Full per-file results are in [evidence/summary.json](evidence
 
 | Publisher | Files | No tags | No headings | Has a picture with no description | Median presses to first question | Median listening at 180 wpm |
 |---|---|---|---|---|---|---|
-| New York State Education Department, Regents exams | 35 | 60% | 97% | 71% | 20 | 140 s |
-| Massachusetts DESE, MCAS released items | 18 | 0% | 0% | 0% | 21 | 317 s |
-| US National Archives, classroom worksheets | 9 | 0% | 89% | 0% | 14 | 22 s |
+| New York State Education Department, Regents exams | 35 | 60% | 97% | 71% | 20 (35 files) | 140 s |
+| Massachusetts DESE, MCAS released items | 18 | 0% | 0% | 0% | 21 (12 files) | 317 s |
+| US National Archives, classroom worksheets | 9 | 0% | 89% | 0% | 14 (9 files) | 22 s |
 | Indiana Department of Education, handouts | 8 | 50% | 63% | 75% | not counted | not counted |
 | **All** | **70** | **36%** | **67%** | **44%** | **20** (56 files) | **142 s** (56 files) |
 
