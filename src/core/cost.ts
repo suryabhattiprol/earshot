@@ -12,7 +12,30 @@ export interface Question {
   wordsBefore: number;
 }
 
-const NUMBERED = /^(?:(?:question|q)\s*\.?\s*)?(\d{1,3})\s*[.):]\s+\S/i;
+// "3. Which...", "Question 3: ...", or the exam style "3 The diagram..." with no punctuation.
+const NUMBERED = /^(?:(?:question|q)\s*\.?\s*)?\d{1,3}\s*[.):]?\s+(?=[A-Z“"(])/;
+const ASKS = /^(Which|What|How|Why|Who|Where|When|Explain|Identify|Describe|Solve|Find|Determine|State|Name|Estimate|Design|Label|Calculate|Compare)\b/;
+const CHOICE = /^(\(1\)|A[.)])\s/;
+
+/**
+ * A block counts as a question if it ends in a question mark, or if it is numbered and also asks something,
+ * starts with a command word, or is followed by answer choices. Numbered instruction lists do not count.
+ */
+function isQuestion(units: Unit[], i: number): boolean {
+  const { kind, text } = units[i];
+  if (kind !== 'text' || /^\(\d\)/.test(text) || CHOICE.test(text)) return false;
+  if (/\?[”"')]?\s*$/.test(text)) return true;
+  const number = NUMBERED.exec(text);
+  if (!number) return false;
+  const body = text.slice(number[0].length);
+  if (/\?(\s|$)/.test(body) || ASKS.test(body)) return true;
+  // Choices may follow a diagram and its labels, but not another numbered block.
+  for (const next of units.slice(i + 1, i + 7)) {
+    if (CHOICE.test(next.text)) return true;
+    if (NUMBERED.test(next.text)) return false;
+  }
+  return false;
+}
 
 export const words = (text: string) => (text.match(/\S+/g) ?? []).length;
 
@@ -20,10 +43,8 @@ export const words = (text: string) => (text.match(/\S+/g) ?? []).length;
 export const spoken = (unit: Unit) =>
   unit.kind === 'figure' ? (unit.missingAlt ? 'Image. No description.' : `Image. ${unit.text}`) : unit.text;
 
-/** Numbered items first; if a document has none, fall back to blocks that end in a question mark. */
 export function findQuestions(units: Unit[]): Question[] {
-  const numbered = units.map((u, i) => ({ u, i })).filter(({ u }) => u.kind === 'text' && NUMBERED.test(u.text));
-  const found = numbered.length ? numbered : units.map((u, i) => ({ u, i })).filter(({ u }) => u.kind === 'text' && /\?\s*$/.test(u.text));
+  const found = units.map((u, i) => ({ u, i })).filter(({ i }) => isQuestion(units, i));
 
   return found.map(({ u, i }) => {
     const linear = i + 1;

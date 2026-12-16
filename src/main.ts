@@ -3,6 +3,7 @@ import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { analyze, type Analysis, type Rect, type Unit } from './core/analyze.ts';
 import { findQuestions, listeningSeconds, spoken, words, type Question } from './core/cost.ts';
+import audit from '../evidence/summary.json';
 import './style.css';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -134,7 +135,7 @@ function showResults(name: string, totalPages: number) {
   verdict.replaceChildren();
   if (first) {
     const big = el('p', '', 'headline');
-    big.append(el('strong', String(first.presses)), ` key ${first.presses === 1 ? 'press' : 'presses'} to reach question 1`);
+    big.append(el('strong', String(first.presses)), ` key ${first.presses === 1 ? 'press' : 'presses'} to reach the first detected question`);
     const listen = el('p', '', 'note');
     listen.id = 'headline-listen';
     verdict.append(big, listen);
@@ -174,7 +175,7 @@ function showQuestions() {
     headline.textContent = `Or up to ${clock(listeningSeconds(questions[0].wordsBefore, wpm()))} of listening, straight through from the top at ${wpm()} words a minute.`;
   }
   if (!questions.length) {
-    list.replaceChildren(el('li', 'No numbered questions or question sentences were found in this file.'));
+    list.replaceChildren(el('li', 'No questions were detected in this file.'));
     return;
   }
   list.replaceChildren(
@@ -310,5 +311,9 @@ $<HTMLInputElement>('file').addEventListener('change', (e) => openFile((e.target
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dragging'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dragging'); openFile(e.dataTransfer?.files[0]); });
+
+// Numbers come straight from the audit output, so the page cannot drift from the evidence.
+const o = audit.overall;
+$('found').textContent = `We ran this on ${o.files} public school PDFs: ${o.untagged.percent}% had no tags, ${o.noHeadings.percent}% had no headings, and across ${o.filesWithAQuestion} exams and worksheets the median was ${o.medianPressesToFirstQuestion} key presses to reach the first detected question.`;
 
 loadSample('tagged-worksheet');

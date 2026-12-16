@@ -54,3 +54,22 @@ test('every block sits inside its page', async () => {
     }
   }
 });
+
+test('exam numbering without punctuation counts, numbered instructions do not', () => {
+  const block = (text) => ({ page: 1, kind: 'text', text, rects: [] });
+  const found = findQuestions([
+    block('1. Work the question and find an answer.'),
+    block('2. Do not leave a blank box.'),
+    block('1 The diagram below represents a cell.'),
+    block('(1) glucose can be excreted'),
+    block('2 Which expression is equivalent to x?'),
+    block('5 the neat, trim lines of the house'),
+  ]);
+  assert.deepEqual(found.map((q) => q.unit), [2, 4]);
+});
+
+test('a question whose choices come after diagram labels is still found', () => {
+  const block = (text) => ({ page: 1, kind: 'text', text, rects: [] });
+  const found = findQuestions([block('1 The diagram below shows a cell.'), block('nucleus'), block('membrane'), block('(1) glucose can be excreted')]);
+  assert.deepEqual(found.map((q) => q.unit), [0]);
+});
