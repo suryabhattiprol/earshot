@@ -8,7 +8,7 @@ Deadline: **Friday Dec 18, 1:45 AM CST** (Thursday Dec 17, 11:45 PM PST).
 - **Tagline:** See how many key presses stand between a blind student and question 1.
 - **Category:** Accessible Education
 - **Ryze Submission ID:** RYZE-5FHUT5 (the draft currently has this typed as the project name; move it here)
-- **GitHub repo or live app:** (add after publishing)
+- **GitHub repo or live app:** https://earshot-ruddy.vercel.app (code: https://github.com/suryabhattiprol/earshot)
 - **Video:** (add the YouTube or Vimeo link)
 - **Built with:** TypeScript, Vite, pdf.js, SVG, Web Speech API, Node.js, Claude Code
 - **Teammates:** (confirm before submitting)

@@ -2,6 +2,8 @@
 
 **A sighted student glances at question 1. A blind student has to listen their way there.**
 
+**Try it: https://earshot-ruddy.vercel.app**
+
 Drop in a school PDF. Earshot draws the path a screen reader takes through the page, reads it aloud, and counts
 the key presses needed to reach each question. It flags pictures that have no description and says what to fix.
 
