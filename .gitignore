@@ -5,3 +5,5 @@ dist-video/
 .DS_Store
 public/pdfjs/
 .claude/
+.auton/
+.vercel/
