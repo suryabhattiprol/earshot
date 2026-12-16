@@ -7,7 +7,7 @@ import { startDemo } from './ui/demo.ts';
 import { $, el, plural } from './ui/dom.ts';
 import { createPlayer } from './ui/player.ts';
 import { setupTabs, showFixes, showOrder, showQuestions, showVerdict, type Actions } from './ui/report.ts';
-import { mountSheet, openPdf, renderPage, type Doc, type Sheet } from './ui/sheet.ts';
+import { mountSheet, openPdf, type Doc, type Sheet } from './ui/sheet.ts';
 import { createTape, type Tape } from './ui/tape.ts';
 
 const SAMPLES: Record<string, string> = {
@@ -195,20 +195,8 @@ $('units').replaceChildren(
 );
 $('found').textContent = `${o.files} PDFs from four public education agencies, half of them New York Regents exams, so this is not a random sample. Across ${o.filesWithAQuestion} exams and worksheets, the middle file needed ${o.medianPressesToFirstQuestion} key presses to reach its first detected question.`;
 
-async function drawThumbnails() {
-  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-sample] canvas')) {
-    const id = canvas.closest<HTMLElement>('[data-sample]')!.dataset.sample!;
-    const { pdf } = await openPdf(new Uint8Array(await (await fetch(`/samples/${id}.pdf`)).arrayBuffer()));
-    const page = await renderPage(pdf, 1, 170);
-    canvas.width = page.canvas.width;
-    canvas.height = page.canvas.height;
-    canvas.getContext('2d')!.drawImage(page.canvas, 0, 0);
-  }
-}
-
 route();
-drawThumbnails()
-  .then(startDemo)
+startDemo()
   .then((setVisible) => {
     demoVisible = setVisible;
     demoVisible(document.body.dataset.view === 'start');

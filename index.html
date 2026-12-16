@@ -25,31 +25,44 @@
   <main id="main" tabindex="-1">
     <section id="start">
       <div class="hero">
-        <div class="pitch">
-          <h1>Your eyes find question 1 at once. A screen reader takes the long way.</h1>
-          <p class="lede">Check a worksheet before you share it. Earshot shows what a screen reader reads first, how far away each question is, and what to fix.</p>
-          <div class="choose">
-            <input type="file" id="file" class="sr-only" accept="application/pdf">
-            <label for="file" class="button primary big">Choose a PDF</label>
-            <span>or drop one anywhere on this page</span>
-          </div>
-          <p class="private">Your file stays in this browser. Nothing is uploaded.</p>
-          <p id="error" role="alert" class="error" hidden></p>
-          <h2>No file handy? Try one of ours.</h2>
-          <ul class="samples">
-            <li><button type="button" data-sample="tagged-worksheet"><canvas aria-hidden="true"></canvas><span>Tagged worksheet</span></button></li>
-            <li><button type="button" data-sample="untagged-worksheet"><canvas aria-hidden="true"></canvas><span>Same sheet, no tags</span></button></li>
-            <li><button type="button" data-sample="image-heavy"><canvas aria-hidden="true"></canvas><span>Picture-heavy sheet</span></button></li>
+        <h1>Hear your worksheet the way a blind student does</h1>
+        <p class="lede">You see the whole page at once. A screen reader reads it aloud from the top, one piece at a time. Upload a PDF to see how long it takes to reach question 1, and what to fix.</p>
+
+        <input type="file" id="file" class="sr-only" accept="application/pdf" aria-label="Choose a file to check (PDF)" aria-describedby="private">
+        <label for="file" class="dropzone">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h16l10 10v28H12z"/><path d="M28 5v10h10"/><path d="M25 37V23M18.5 29.5 25 23l6.5 6.5"/></svg>
+          <span class="drop-title">Drag and drop your PDF here</span>
+          <span class="button primary big">Choose a file</span>
+          <span id="private" class="private">Your file stays in this browser. Nothing is uploaded.</span>
+        </label>
+        <p id="error" role="alert" class="error" hidden></p>
+
+        <div class="try">
+          <span id="try-label">No file handy? Try a sample:</span>
+          <ul class="samples" aria-labelledby="try-label">
+            <li><button type="button" class="button" data-sample="tagged-worksheet">Tagged worksheet</button></li>
+            <li><button type="button" class="button" data-sample="untagged-worksheet">Same sheet, no tags</button></li>
+            <li><button type="button" class="button" data-sample="image-heavy">Picture-heavy sheet</button></li>
           </ul>
         </div>
-        <figure class="demo">
-          <div id="demo-sheet" class="pages covered-ready" aria-hidden="true"></div>
-          <figcaption>
-            <p id="demo-line" aria-hidden="true">Loading a sample worksheet.</p>
-            <button type="button" id="demo-toggle" class="link" hidden>Pause the demo</button>
-          </figcaption>
-        </figure>
       </div>
+
+      <section class="example" aria-labelledby="example-title">
+        <h2 id="example-title">See the difference</h2>
+        <p class="example-intro">One worksheet, read two ways. Questions are yellow. Grey boxes have not been read aloud yet.</p>
+        <div class="compare">
+          <figure>
+            <figcaption><strong>Reading with your eyes</strong><p>It is all there at once. You jump straight to question 1.</p></figcaption>
+            <div id="see-sheet" class="pages" aria-hidden="true"></div>
+          </figure>
+          <figure>
+            <figcaption><strong>Reading with a screen reader</strong><p id="demo-line" aria-hidden="true">Loading a sample worksheet.</p></figcaption>
+            <div id="demo-sheet" class="pages" aria-hidden="true"></div>
+            <button type="button" id="demo-toggle" class="link" hidden>Pause the example</button>
+          </figure>
+        </div>
+        <button type="button" class="button" data-sample="tagged-worksheet">Open this example</button>
+      </section>
 
       <section class="findings" aria-labelledby="findings-title">
         <h2 id="findings-title">What we found in public school PDFs</h2>
