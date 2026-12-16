@@ -1,0 +1,25 @@
+{
+  "name": "earshot",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "samples": "node scripts/make-samples.mjs",
+    "audit": "node scripts/audit/run.mjs",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

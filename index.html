@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earshot: how long until a blind student reaches question 1?</title>
+  <meta name="description" content="Drop in a school PDF and see the path a screen reader takes through it, and how many key presses it takes to reach each question.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2311131a'/><path d='M6 8h12L9 16h15L12 25' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header>
+    <h1>Earshot</h1>
+    <p>A sighted student glances at question 1. A blind student has to <em>listen their way there</em>. See the path, and count the key presses.</p>
+    <div class="sources">
+      <span id="sample-label">Try a sample:</span>
+      <div role="group" aria-labelledby="sample-label" class="samples">
+        <button type="button" data-sample="tagged-worksheet">Tagged worksheet</button>
+        <button type="button" data-sample="untagged-worksheet">Same sheet, untagged</button>
+        <button type="button" data-sample="image-heavy">Picture-heavy sheet</button>
+      </div>
+      <label class="file">
+        <input type="file" id="file" accept="application/pdf">
+        <span>Open your own PDF</span>
+      </label>
+      <span class="privacy">Stays in your browser. Nothing is uploaded.</span>
+    </div>
+  </header>
+
+  <p id="status" role="status" aria-live="polite">Loading a sample worksheet.</p>
+
+  <main>
+    <section class="stage" aria-label="Page preview">
+      <div class="controls" role="group" aria-label="Playback">
+        <button type="button" id="play" class="primary">Play reading order</button>
+        <button type="button" id="back">Previous block</button>
+        <button type="button" id="next">Next block</button>
+        <button type="button" id="mute" aria-pressed="false">Mute voice</button>
+        <button type="button" id="blind" aria-pressed="false">Hide what has not been read</button>
+        <label class="speed">Speed <input type="range" id="wpm" min="120" max="450" step="10" value="180"> <output id="wpm-out">180</output> words a minute</label>
+      </div>
+      <p id="now" class="now"><span id="now-count"></span> <span id="now-text">Press play to hear the page the way a screen reader reads it.</span></p>
+      <div id="pages" aria-hidden="true"></div>
+    </section>
+
+    <aside id="results" tabindex="-1">
+      <div id="verdict"></div>
+      <h2>Cost to reach each question</h2>
+      <p class="note">Detected with a simple rule (numbered items). One press moves one block.</p>
+      <ol id="questions"></ol>
+      <details>
+        <summary>Full reading order</summary>
+        <ol id="transcript"></ol>
+      </details>
+      <details>
+        <summary>What these numbers mean, and their limits</summary>
+        <p><strong>Key presses</strong> is the shorter of two routes: moving block by block from the top, or using the heading key and then moving block by block. The heading route assumes the listener already knows which heading to stop at, so it is a best case.</p>
+        <p><strong>Listening time</strong> is the worst case: hearing everything before the question, straight through. Experienced screen reader users skim and listen much faster.</p>
+        <p>Tagged PDFs are read in the order of their tags. PDFs without tags are guessed from drawing order, and real screen readers may guess differently. This is a model, not a test with a screen reader user.</p>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
