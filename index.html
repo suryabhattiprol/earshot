@@ -27,7 +27,7 @@
     </div>
   </header>
 
-  <p id="found" class="found"></p>
+  <section aria-label="What we found in public PDFs"><p id="found" class="found"></p></section>
 
   <p id="status" role="status" aria-live="polite">Loading a sample worksheet.</p>
 
@@ -42,7 +42,7 @@
         <label class="speed">Speed <input type="range" id="wpm" min="120" max="450" step="10" value="180"> <output id="wpm-out">180</output> words a minute</label>
       </div>
       <p id="now" class="now"><span id="now-count"></span> <span id="now-text">Press play to hear the page the way a screen reader reads it.</span></p>
-      <div id="pages" aria-hidden="true"></div>
+      <div id="pages" aria-hidden="true" tabindex="-1"></div>
     </section>
 
     <aside id="results" tabindex="-1">

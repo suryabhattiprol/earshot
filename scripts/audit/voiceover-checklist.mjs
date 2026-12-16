@@ -23,7 +23,7 @@ for (const [i, f] of files.entries()) {
   const task = pdfjs.getDocument({ data, verbosity: 0, standardFontDataUrl: fileURLToPath(new URL('node_modules/pdfjs-dist/standard_fonts/', root)) });
   const a = await analyze(await task.promise, pdfjs.OPS, 1);
   out += `\n## ${i + 1}. ${f.publisher} (${f.tagged === 'no' ? 'no tags' : 'tagged'})\n\n${f.url}\n\n`;
-  out += a.units.slice(0, 8).map((u, k) => `${k + 1}. ${spoken(u).slice(0, 80)}`).join('\n');
+  out += a.units.slice(0, 8).map((u, k) => `${k + 1}. ${spoken(u).replaceAll('\u2014', '-').slice(0, 80)}`).join('\n');
   out += '\n\nResult (Same / Mostly / Different):\n';
   await task.destroy();
 }

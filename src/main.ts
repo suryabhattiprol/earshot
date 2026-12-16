@@ -154,6 +154,17 @@ function showResults(name: string, totalPages: number) {
   if (totalPages > a.pages.length) fact(`Only the first ${a.pages.length} of ${totalPages} pages are shown.`);
   verdict.append(facts);
 
+  const fixes: string[] = [];
+  if (!textBlocks) fixes.push('Run text recognition on the scan, or share the original document instead.');
+  else if (a.tagged !== 'yes') fixes.push('Export again with tags turned on. In Word for Windows: Save As PDF, Options, "Document structure tags for accessibility".');
+  if (textBlocks && !headings) fixes.push('Use real heading styles for each part, not just bold or larger text.');
+  if (images) fixes.push('Add alternative text to each picture, or mark it as decoration if it carries no information.');
+  if (fixes.length) {
+    const list = el('ul', '', 'facts');
+    list.append(...fixes.map((f) => el('li', f)));
+    verdict.append(el('h2', 'How to fix this file'), list);
+  }
+
   showQuestions();
   $('transcript').replaceChildren(
     ...a.units.map((unit, i) => {
@@ -187,6 +198,7 @@ function showQuestions() {
       const listen = `Up to ${clock(listeningSeconds(q.wordsBefore, wpm()))} of listening if read straight through`;
       const hear = el('button', 'Listen your way there');
       hear.type = 'button';
+      hear.setAttribute('aria-label', `Listen your way there: ${q.label}`);
       hear.addEventListener('click', () => { stop(); play(0, q.unit); });
       item.append(el('p', q.label, 'q-label'), head, el('p', `${routes}. ${listen}.`, 'q-detail'), hear);
       return item;
@@ -314,6 +326,6 @@ addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.re
 
 // Numbers come straight from the audit output, so the page cannot drift from the evidence.
 const o = audit.overall;
-$('found').textContent = `We ran this on ${o.files} public school PDFs: ${o.untagged.percent}% had no tags, ${o.noHeadings.percent}% had no headings, and across ${o.filesWithAQuestion} exams and worksheets the median was ${o.medianPressesToFirstQuestion} key presses to reach the first detected question.`;
+$('found').textContent = `We ran this on ${o.files} PDFs from public education agencies: ${o.untagged.percent}% had no tags, ${o.noHeadings.percent}% had no headings, and across ${o.filesWithAQuestion} exams and worksheets the median was ${o.medianPressesToFirstQuestion} key presses to reach the first detected question.`;
 
 loadSample('tagged-worksheet');

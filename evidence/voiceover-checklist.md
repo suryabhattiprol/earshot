@@ -11,7 +11,7 @@ https://www.nysedregents.org/livingenvironment/626/lenv-62026-exam.pdf
 2. The University of the State of New York
 3. REGENTS HIGH SCHOOL EXAMINATION
 4. LIVING ENVIRONMENT
-5. Thursday, June 18, 2026 — 9:15 a.m. to 12:15 p.m., only
+5. Thursday, June 18, 2026 - 9:15 a.m. to 12:15 p.m., only
 6. Student Name _____________________________________________________________
 7. School Name ______________________________________________________________
 8. The possession or use of any communications device is strictly prohibited when t
@@ -26,7 +26,7 @@ https://www.nysedregents.org/livingenvironment/126/lenv-12026-exam.pdf
 2. The University of the State of New York
 3. REGENTS HIGH SCHOOL EXAMINATION
 4. LIVING ENVIRONMENT
-5. Tuesday, January 20, 2026 — 1:15 to 4:15 p.m., only
+5. Tuesday, January 20, 2026 - 1:15 to 4:15 p.m., only
 6. Student Name _____________________________________________________________
 7. School Name ______________________________________________________________
 8. The possession or use of any communications device is strictly prohibited when t

@@ -4,3 +4,4 @@ dist-video/
 *.log
 .DS_Store
 public/pdfjs/
+.claude/
