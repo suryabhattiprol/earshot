@@ -1,4 +1,4 @@
-// Records the silent demo video from the real live site: node scripts/capture.mjs <exam.pdf> [url]
+// Records the demo video, with the read-aloud voice, from the real live site: node scripts/capture.mjs <exam.pdf> [url]
 // Writes dist-video/earshot-demo.mp4 and docs/video-script.md.
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -7,6 +7,7 @@ import puppeteer from 'puppeteer-core';
 const exam = process.argv[2];
 const URL_ = process.argv[3] ?? 'https://earshot-ruddy.vercel.app/';
 const OUT = 'dist-video/earshot-demo.mp4';
+const SILENT = 'dist-video/picture.mp4';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const font = (await readFile('node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')).toString('base64');
 
@@ -55,6 +56,29 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
+const said = [];
+await page.exposeFunction('__said', (e) => said.push(e));
+await page.evaluateOnNewDocument(() => {
+  if (!('speechSynthesis' in window)) return;
+  const speak = speechSynthesis.speak.bind(speechSynthesis);
+  const cancel = speechSynthesis.cancel.bind(speechSynthesis);
+  let open = null;
+  // Each entry is closed by its own events: the app's onend starts the next line before our listener runs.
+  const close = (e, cut) => {
+    if (!e?.start || e.done) return;
+    e.done = true;
+    window.__said({ text: e.text, rate: e.rate, start: e.start, end: Date.now(), cut });
+  };
+  speechSynthesis.speak = (u) => {
+    const e = { text: u.text, rate: u.rate };
+    open = e;
+    u.addEventListener('start', () => (e.start = Date.now()));
+    u.addEventListener('end', () => close(e, false));
+    u.addEventListener('error', () => close(e, true));
+    speak(u);
+  };
+  speechSynthesis.cancel = () => (close(open, true), cancel());
+});
 await page.setRequestInterception(true);
 page.on('request', (r) => (r.url() === URL_ + '__stage' ? r.respond({ contentType: 'text/html', body: stage }) : r.continue()));
 await page.goto(URL_ + '__stage', { waitUntil: 'networkidle0' });
@@ -129,20 +153,22 @@ const expect = async (name, test) => app.waitForFunction(test, { timeout: 5000 }
 
 // ---- recording ----
 await mkdir('dist-video', { recursive: true });
-await show(`<div class="wave rise">${[0, .3, .6, .15, .45, .75, .2].map((d) => `<i style="--d:-${d * 2}s"></i>`).join('')}</div><h1 class="rise" style="--d:.2s">Earshot</h1><p class="rise" style="--d:.6s">Hear your worksheet the way a blind student does</p>`);
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-use_wallclock_as_timestamps', '1', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', '-', '-vf', 'fps=30,scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+await show(`<div class="wave rise">${[0, .3, .6, .15, .45, .75, .2].map((d) => `<i style="--d:-${d * 2}s"></i>`).join('')}</div><h1 class="rise" style="--d:.2s">Earshot</h1><p class="rise" style="--d:.6s">Hear your worksheet the way a blind student does</p><p class="rise" style="--d:1.4s;font-size:22px">Turn your sound on</p>`);
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-use_wallclock_as_timestamps', '1', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', '-', '-vf', 'fps=30,scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-movflags', '+faststart', SILENT], { stdio: ['pipe', 'inherit', 'inherit'] });
 const cdp = await page.createCDPSession();
 let last;
+let first;
 cdp.on('Page.screencastFrame', async (f) => {
   last = Buffer.from(f.data, 'base64');
+  first ??= Date.now();
   ff.stdin.write(last);
   await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
 });
 started = Date.now();
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 1920, maxHeight: 1080 });
-await sleep(5500);
+await sleep(4500);
 await show(`<h2 class="rise">You see a whole page at once.</h2><h2 class="rise" style="--d:1.8s">A screen reader reads it from the top, <mark>one piece at a time.</mark></h2><p class="rise" style="--d:4s">So how long does it take to reach question 1?</p>`);
-await sleep(8000);
+await sleep(7000);
 
 await say('Earshot checks a worksheet PDF before you hand it out.');
 await hide();
@@ -178,22 +204,25 @@ await sleep(3500);
 await point('#facts', 900, 0.3);
 await sleep(2500);
 
-await app.select('#wpm', '260');
 await tap('#blind');
-await say('Press play to follow the reading order. Cover unread hides what has not been said.');
+await say('Sound on. This is what the student hears first, read from the top.');
 await tap('#play');
 await expect('playing', () => document.getElementById('play-label').textContent === 'Pause');
-await sleep(13000);
-await say('The tape is the whole listen. Click anywhere on it to jump.');
-await tap('#tape', 0.62);
-await sleep(3500);
+await sleep(8000);
+await say('A title, a name line, a reminder. Still no question.');
+await sleep(10000);
 await tap('#play');
 await tap('#blind');
+await say('The tape marks every question. Click it to hear question 1.');
+const flag = await (await app.waitForSelector('.tape-flags span')).boundingBox();
+const tape = await (await app.$('#tape')).boundingBox();
+await tap('#tape', (flag.x + flag.width / 2 + 3 - tape.x) / tape.width);
+await sleep(6500);
 
 await say('Every question is listed with its distance. Click one to go to it.');
-await sleep(1200);
-await tap('#questions li:nth-child(4) button');
-await sleep(3500);
+await sleep(800);
+await point('#questions li:nth-child(1) button', 900, 0.3);
+await sleep(2500);
 
 await say('Fix it: what to change, with the steps to do it in Word.');
 await tap('#tab-fix');
@@ -210,8 +239,9 @@ if (!picture.length) throw new Error('no picture button');
   await sleep(900);
   const b = await picture[0].boundingBox();
   await glide(b.x + b.width / 2, b.y + b.height / 2, 700);
+  await say('And this is how a picture with no description sounds.');
   await page.mouse.click(at.x, at.y);
-  await sleep(3500);
+  await sleep(4000);
 }
 
 await say('Reading order: the words a screen reader gets, in the order it gets them.');
@@ -228,10 +258,7 @@ await report();
 await sleep(3000);
 await say('But without tags the reading order is a guess, and there are no headings to jump by.');
 await point('#facts', 900, 0.3);
-await sleep(2500);
-await tap('#play');
-await sleep(6500);
-await tap('#play');
+await sleep(3500);
 
 await say('A real one: a New York State Regents science exam. The first 12 pages are read.');
 await home();
@@ -242,25 +269,60 @@ await report();
 await point('#verdict', 800, 0.3);
 await sleep(4000);
 await say('Every block and every question, marked on the tape.');
-await tap('#tape', 0.3);
-await sleep(2500);
-await tap('#tape', 0.75);
-await sleep(3000);
+await point('#tape', 900, 0.3);
+await point('#tape', 2200, 0.8);
+await sleep(800);
 
 const stat = (n, text, d) => `<div class="stat rise" style="--d:${d}s"><b>${n} of 70</b><span>${text}</span><div class="grid">${Array.from({ length: 70 }, (_, i) => `<i${i < n ? ` class="on" style="--d:${(d + 0.6 + i * 0.03).toFixed(2)}s"` : ''}></i>`).join('')}</div></div>`;
 await show(`<h2 class="rise">We ran it on 70 public school PDFs</h2><div class="stats">${stat(47, 'had no headings, so there was nothing to jump to', 0.6)}${stat(31, 'had a picture with no description', 1.6)}${stat(25, 'had no tags, so the reading order is left to chance', 2.6)}</div><p class="rise" style="--d:5s">Four public education agencies. Half are New York Regents exams, so this is not a random sample.</p>`);
-await sleep(13000);
+await sleep(11500);
 await show(`<h2 class="rise">What it does not do</h2><p class="rise" style="--d:.8s">It is not a compliance checker.<br>Listening time is a worst case, and question finding is a simple rule that misses some.</p><p class="rise" style="--d:2.4s">No screen reader user has tested it yet. That is the next step.</p>`);
-await sleep(9000);
+await sleep(7500);
 await show(`<div class="wave rise">${[0, .3, .6, .15, .45].map((d) => `<i style="--d:-${d * 2}s"></i>`).join('')}</div><h2 class="rise" style="--d:.3s">earshot-ruddy.vercel.app</h2><p class="rise" style="--d:.9s">github.com/suryabhattiprol/earshot</p><p class="rise" style="--d:1.5s">Built for Ryze Hacks 2026, with AI help from Claude Code.</p>`);
 await sleep(7000);
 
+const voice = await app.evaluate(() => speechSynthesis.getVoices().find((v) => v.default)?.name.replace(/ \(.*/, ''));
 await cdp.send('Page.stopScreencast');
 await sleep(300);
 ff.stdin.end(last);
 await new Promise((r) => ff.on('close', r));
 await browser.close();
 
+const run = (cmd, args) => new Promise((done, fail) => {
+  let out = '';
+  const p = spawn(cmd, args);
+  p.stdout.on('data', (d) => (out += d));
+  p.stderr.on('data', (d) => (out += d));
+  p.on('close', (code) => (code ? fail(new Error(`${cmd}: ${out.slice(-400)}`)) : done(out.trim())));
+});
+const length = async (file) => Number(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]));
+const render = async (file, rate, text) => {
+  await run('say', [...(voice ? ['-v', voice] : []), '-r', String(Math.round(rate)), '-o', file, '--', text]);
+  return length(file);
+};
+const spoken = said.filter((u) => u.end - u.start > 250).sort((a, b) => a.start - b.start);
+let fit = 1;
+const inputs = [];
+const filters = [];
+for (const [i, u] of spoken.entries()) {
+  const file = `dist-video/voice${i}.aiff`;
+  const seconds = (u.end - u.start) / 1000;
+  let rate = u.rate * 180 * fit;
+  const got = await render(file, rate, u.text);
+  // Match the pace the browser actually spoke at, so the highlight and the voice stay together.
+  if (!u.cut && got > 1) {
+    fit *= got / seconds;
+    rate *= got / seconds;
+    await render(file, rate, u.text);
+  }
+  inputs.push('-i', file);
+  filters.push(`[${i}]atrim=0:${seconds.toFixed(2)},afade=t=out:st=${Math.max(0, seconds - 0.08).toFixed(2)}:d=0.08,adelay=${Math.max(0, u.start - first)}:all=1[v${i}]`);
+}
+const total = await length(SILENT);
+await run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-i', SILENT, '-filter_complex', `${filters.join(';')};${spoken.map((_, i) => `[v${i}]`).join('')}amix=inputs=${spoken.length}:normalize=0,loudnorm=I=-16:TP=-1.5,apad,atrim=0:${total}[a]`, '-map', `${spoken.length}:v`, '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', OUT]);
+for (const u of spoken) console.log(((u.start - first) / 1000).toFixed(1), ((u.end - u.start) / 1000).toFixed(1), u.cut ? 'cut' : '', u.text.slice(0, 50));
+console.log('voice', voice, 'fit', fit.toFixed(2));
+
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-await writeFile('docs/video-script.md', `# Demo video\n\nSilent, captioned screen recording of the live site, made with \`node scripts/capture.mjs <exam.pdf>\`. Title cards open and close it.\n\n| Time | Caption |\n|---|---|\n${log.map(([s, t]) => `| ${clock(s)} | ${t} |`).join('\n')}\n`);
+await writeFile('docs/video-script.md', `# Demo video\n\nCaptioned screen recording of the live site, made with \`node scripts/capture.mjs <exam.pdf>\`. The read-aloud voice is the macOS system voice the browser used, rendered from the text and timing the app sent to it. Music (Icelandic Arpeggios, YouTube Audio Library) is added in YouTube Studio. Title cards open and close it.\n\n| Time | Caption |\n|---|---|\n${log.map(([s, t]) => `| ${clock(s)} | ${t} |`).join('\n')}\n`);
 console.log('seconds', Math.round((Date.now() - started) / 1000), 'errors', JSON.stringify(errors));

@@ -9,7 +9,7 @@ Deadline: **Friday Dec 18, 1:45 AM CST** (Thursday Dec 17, 11:45 PM PST).
 - **Category:** Accessible Education
 - **Ryze Submission ID:** RYZE-5FHUT5 (the draft currently has this typed as the project name; move it here)
 - **GitHub repo or live app:** https://earshot-ruddy.vercel.app (code: https://github.com/suryabhattiprol/earshot)
-- **Video:** https://youtu.be/0s28wxsM2Ck (unlisted)
+- **Video:** https://youtu.be/6r3IKY7yJa0 (unlisted)
 - **Built with:** TypeScript, Vite, pdf.js, SVG, Web Speech API, Node.js, Claude Code
 - **Teammates:** none (solo)
 
