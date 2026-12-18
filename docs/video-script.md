@@ -1,6 +1,6 @@
 # Demo video
 
-Silent, captioned screen recording of the live site, made with `node scripts/capture.mjs <exam.pdf>`. Title cards open and close it.
+Captioned screen recording of the live site. The script records it silent; the music (Icelandic Arpeggios, YouTube Audio Library) was added in YouTube Studio. Made with `node scripts/capture.mjs <exam.pdf>`. Title cards open and close it.
 
 | Time | Caption |
 |---|---|
