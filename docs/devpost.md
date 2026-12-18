@@ -62,4 +62,4 @@ Testing with screen reader users, comparing its order against VoiceOver and NVDA
 
 Claude (Anthropic), run through Claude Code, was used to brainstorm and critique the idea, and wrote the code, tests,
 audit scripts, sample worksheets, demo video script and first drafts of this text under my direction. The app itself
-uses no AI. The demo video is a captioned screen recording of the live site, with music from the YouTube Audio Library.
+uses no AI. The demo video is a captioned screen recording of the live site. The read-aloud voice in it is the macOS system voice the browser used, rendered from the app's own playback and added to the recording. The music is from the YouTube Audio Library.
