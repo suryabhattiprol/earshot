@@ -1,4 +1,4 @@
-# Devpost draft (Ryze Hacks 2026)
+# Devpost submission (Ryze Hacks 2026), submitted Dec 17
 
 Deadline: **Friday Dec 18, 1:45 AM CST** (Thursday Dec 17, 11:45 PM PST).
 
@@ -9,9 +9,9 @@ Deadline: **Friday Dec 18, 1:45 AM CST** (Thursday Dec 17, 11:45 PM PST).
 - **Category:** Accessible Education
 - **Ryze Submission ID:** RYZE-5FHUT5 (the draft currently has this typed as the project name; move it here)
 - **GitHub repo or live app:** https://earshot-ruddy.vercel.app (code: https://github.com/suryabhattiprol/earshot)
-- **Video:** (add the YouTube or Vimeo link)
+- **Video:** https://youtu.be/0s28wxsM2Ck (unlisted)
 - **Built with:** TypeScript, Vite, pdf.js, SVG, Web Speech API, Node.js, Claude Code
-- **Teammates:** (confirm before submitting)
+- **Teammates:** none (solo)
 
 ## About the project
 
