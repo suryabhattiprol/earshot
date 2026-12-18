@@ -5,7 +5,7 @@ Deadline: **Friday Dec 18, 1:45 AM CST** (Thursday Dec 17, 11:45 PM PST).
 ## Form fields
 
 - **Project name:** Earshot
-- **Tagline:** See how many key presses stand between a blind student and question 1.
+- **Tagline:** Hear your worksheet the way a blind student does. See how far away question 1 is, and what to fix.
 - **Category:** Accessible Education
 - **Ryze Submission ID:** RYZE-5FHUT5 (the draft currently has this typed as the project name; move it here)
 - **GitHub repo or live app:** https://earshot-ruddy.vercel.app (code: https://github.com/suryabhattiprol/earshot)
@@ -23,7 +23,7 @@ passage and the captions first. Teachers rarely hear that, because nothing on th
 
 ### What it does
 
-Choose a school PDF. Earshot tells you how many key presses away question 1 is, then shows why: a "listening tape"
+Upload a school PDF. Earshot tells you how many key presses away question 1 is, then shows why: a "listening tape"
 of everything read aloud, in order, with questions, headings and undescribed pictures marked, next to the page with
 the reading path drawn on it. Play it like audio, cover what has not been heard yet, or pick a question and hear the
 whole walk to it. A Fix it tab says what to change. Nothing is uploaded: it all runs in your browser.
@@ -61,5 +61,5 @@ Testing with screen reader users, comparing its order against VoiceOver and NVDA
 ### AI disclosure
 
 Claude (Anthropic), run through Claude Code, was used to brainstorm and critique the idea, and wrote the code, tests,
-audit scripts, sample worksheets and first drafts of the text under my direction. The app itself uses no AI. The draft
-video is narrated by the macOS `say` voice.
+audit scripts, sample worksheets, demo video script and first drafts of this text under my direction. The app itself
+uses no AI. The demo video is a silent, captioned screen recording of the live site.
